@@ -195,6 +195,7 @@ VULNS = {
          'Insecure password submission over HTTP': 49,
          'CSP vulnerability': None,
          'Missing X-Content-Type-Options header': 76,
+         'Incorrect Content-Type header': None,
          'Missing Strict Transport Security header': 19,
          'Missing Expect-CT header': None,
          'HTML5 WebSocket detected': None,
