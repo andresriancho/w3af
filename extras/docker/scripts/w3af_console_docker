@@ -15,14 +15,15 @@ def parse_args():
                                             ' is latest, try develop to get'
                                             ' the latest w3af features.',
                         required=False)
-    args = parser.parse_args()
-    return args
+    # Accept and forward unknown args to w3af_console (e.g. -s script.w3af)
+    args, unknown = parser.parse_known_args()
+    return args, unknown
 
 
 if __name__ == '__main__':
     check_root()
 
-    args = parse_args()
+    args, unknown = parse_args()
     create_volumes()
 
     container_id = start_container(args.tag)
@@ -31,6 +32,8 @@ if __name__ == '__main__':
         cmd = '/bin/bash'
     else:
         cmd = '/home/w3af/w3af/w3af_console --no-update'
+        if unknown:
+            cmd += ' ' + ' '.join(unknown)
 
     try:
         connect_to_container(container_id, cmd)
