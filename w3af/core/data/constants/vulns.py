@@ -42,6 +42,8 @@ VULNS = {
          'Format string vulnerability': None,
          'Insecure Frontpage extensions configuration': 69,
          'Insecure redirection': 50,
+         'Host header redirect poisoning': None,
+         'Host header reflection': None,
          'Misconfigured access control': 20,
          'LDAP injection vulnerability': 30,
          'Local file inclusion vulnerability': 17,
