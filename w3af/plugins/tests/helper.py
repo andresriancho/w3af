@@ -593,7 +593,7 @@ def create_target_option_list(*target):
 class MockResponse(object):
     NO_MOCK = 'httpretty can not mock this method'
     KNOWN_METHODS = ('GET', 'PUT', 'POST', 'DELETE', 'HEAD', 'PATCH',
-                     'OPTIONS', 'CONNECT')
+                     'OPTIONS', 'CONNECT', 'PURGE')
 
     def __init__(self, url, body, content_type='text/html', status=200,
                  method='GET', headers=None, delay=None):

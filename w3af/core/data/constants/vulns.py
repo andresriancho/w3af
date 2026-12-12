@@ -238,6 +238,8 @@ VULNS = {
          'MS15-034': None,
          'JetLeak': None,
          'Werkzeug debugger enabled': None,
+         'Varnish PURGE enabled': None,
+         'Varnish reverse proxy detected': None,
          
          # Bruteforce
          'Guessable credentials': 75,
