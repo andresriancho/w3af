@@ -312,3 +312,41 @@ PoisonShell</title>
 <title>pwnshell \- an interactive jsp shell</title>
 <title>xxx</title>
 <title>JspSpy Private Codz By \- Yu\-brother</title>
+
+# High-signal webshell markers added for #8992 (visible HTML/response strings)
+<title>b374k
+b374k</title>
+b374k shell
+<div id="b374k
+FilesMan
+<title>WSO 2\.5
+<title>WSO 2\.6
+<title>WSO 2\.5\.1
+WSO_VERSION
+c99pro
+C99pro
+<title>.+c99pro.+</title>
+Alfa Shell
+ALFA TEaM Shell
+<title>ALFA TEaM
+<title>Alfa Shell
+alfashell
+IndoXploit
+<title>IndoXploit
+p0wny@shell
+<title>p0wny
+Softlike Software
+Madspot Shell
+FoxWSO
+<title>FoxWSO
+<title>smevk
+China Chopper
+aspxchopper
+DAws
+<title>DAws
+CwShell
+BlackDragon Shell
+Priv8 Shell
+<title>Priv8
+uname \-a.*Disable functions
+Safe Mode:.*Disable Functions
