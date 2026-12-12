@@ -74,6 +74,7 @@ VULNS = {
          'Shell shock vulnerability': 68,
          'Rosetta Flash': None,
          'Memcache injection vulnerability': None,
+         'Response depends on X-Forwarded-For': None,
 
          # WebSockets
          'Insecure WebSocket Origin filter': None,
