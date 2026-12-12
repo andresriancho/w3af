@@ -896,3 +896,20 @@ jspspy.jsp
 download.jsp
 thx.jsp
 jspspy_k8.jsp
+# Additional common webshell paths (#8992)
+alfa.php
+alfashell.php
+alfa-shell.php
+ALFA_DATA/alfacgiapi/perl.alfa
+weevely.php
+filesman.php
+c99pro.php
+c99_pro.php
+b374k.php
+indoxploit.php
+p0wny.php
+p0wny-shell.php
+wso2.6.php
+chopper.aspx
+caidao.aspx
+aspychopper.aspx
