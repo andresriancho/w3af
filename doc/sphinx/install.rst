@@ -199,6 +199,25 @@ the code necessary for others to be able to install ``w3af`` without going
 through any manual steps.
 
 
+``/usr/bin/env: 'node': No such file or directory`` when installing ``retire``
+______________________________________________________________________________
+
+Some Ubuntu releases install the Node.js binary as ``/usr/bin/nodejs`` instead
+of ``/usr/bin/node``. ``w3af`` uses ``retire`` (via ``npm``) to detect outdated
+JavaScript libraries, and ``retire`` expects ``node`` on ``PATH``.
+
+If dependency installation fails with ``/usr/bin/env: 'node': No such file or
+directory`` (or ``npm`` / ``retire`` keep being reported as missing after
+install), create the compatibility symlink and re-run the helper script:
+
+.. code-block:: console
+
+    sudo ln -s /usr/bin/nodejs /usr/bin/node
+    . /tmp/w3af_dependency_install.sh
+
+Only create the symlink if ``/usr/bin/nodejs`` exists and ``/usr/bin/node`` does
+not.
+
 How do I ask for support on installation issues?
 ________________________________________________
 
