@@ -26,6 +26,7 @@ from w3af.plugins.tests.helper import PluginTest, PluginConfig, MockResponse
 from w3af.plugins.audit.global_redirect import global_redirect
 from w3af.core.data.url.HTTPResponse import HTTPResponse
 from w3af.core.data.parsers.doc.url import URL
+from w3af.core.data.request.fuzzable_request import FuzzableRequest
 from w3af.core.data.dc.headers import Headers
 
 
@@ -150,6 +151,41 @@ class TestGlobalRedirectExtendedPayloadSet(PluginTest):
 
         self.assertAllVulnNamesEqual('Insecure redirection', vulns)
         self.assertExpectedVulnsFound(expected, vulns)
+
+
+class TestGlobalRedirectExtendedPayloadsUnit(TestCase):
+
+    def setUp(self):
+        global_redirect.EXTENDED_PAYLOADS = None
+
+    def tearDown(self):
+        global_redirect.EXTENDED_PAYLOADS = None
+
+    def test_get_extended_payloads_path_bypass(self):
+        plugin = global_redirect()
+        freq = FuzzableRequest(URL('http://victim.com/page'))
+
+        payloads = plugin._get_extended_payloads(freq)
+
+        expected_path_bypasses = [
+            '//w3af.org/victim.com',
+            'http://w3af.org/victim.com',
+            'https://w3af.org/victim.com',
+        ]
+        expected_subdomain_bypasses = [
+            'http://victim.com.w3af.org/',
+            'https://victim.com.w3af.org/',
+        ]
+
+        for payload in expected_path_bypasses + expected_subdomain_bypasses:
+            self.assertIn(payload, payloads)
+            self.assertTrue(plugin._domain_equals_test_domain(payload),
+                            'Payload %r should be detected as test domain' % payload)
+
+    def test_basic_payloads_include_https(self):
+        self.assertIn('https://www.w3af.org/', global_redirect.BASIC_PAYLOADS)
+        plugin = global_redirect()
+        self.assertTrue(plugin._domain_equals_test_domain('https://www.w3af.org/'))
 
 
 class TestGlobalRedirectUnitExtractScript(TestCase):

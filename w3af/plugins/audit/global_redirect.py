@@ -40,6 +40,7 @@ class global_redirect(AuditPlugin):
 
     EXTENDED_PAYLOADS = None
     BASIC_PAYLOADS = {'http://www.%s/' % TEST_DOMAIN,
+                      'https://www.%s/' % TEST_DOMAIN,
                       '//%s' % TEST_DOMAIN}
 
     SCRIPT_RE = re.compile('<script.*?>(.*?)</script>', re.IGNORECASE | re.DOTALL)
@@ -148,6 +149,16 @@ class global_redirect(AuditPlugin):
         netloc = netloc.split(':')[0]
         args = (netloc, self.TEST_DOMAIN)
 
+        #
+        # Bypass filters that require the victim domain to appear in the
+        # redirect target (http://bugscollector.com/tricks/1/):
+        #   - victim.com.w3af.org  (subdomain of attacker domain)
+        #   - w3af.org/victim.com  (attacker domain with victim path)
+        #   - victim.com@w3af.org  (userinfo before attacker domain)
+        #
+        # All payloads must keep get_domain().endswith(TEST_DOMAIN) so that
+        # _domain_equals_test_domain still detects the open redirect.
+        #
         extended_payloads = set()
         extended_payloads.update(['%s.%s' % args,
                                   '//%s.%s/' % args,
@@ -156,7 +167,11 @@ class global_redirect(AuditPlugin):
                                   '%s@%s' % args,
                                   '//%s@%s' % args,
                                   'http://%s@%s' % args,
-                                  'https://%s@%s' % args])
+                                  'https://%s@%s' % args,
+                                  # Attacker domain with victim hostname as path
+                                  '//%s/%s' % (self.TEST_DOMAIN, netloc),
+                                  'http://%s/%s' % (self.TEST_DOMAIN, netloc),
+                                  'https://%s/%s' % (self.TEST_DOMAIN, netloc)])
 
         self.EXTENDED_PAYLOADS = extended_payloads
 
