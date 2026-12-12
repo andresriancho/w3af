@@ -185,6 +185,8 @@ VULNS = {
          'User defined regular expression match': None,
          'Mark of the web': None,
          'Cross-domain javascript source': None,
+         'Active mixed content': None,
+         'Passive mixed content': None,
          'Insecure X-XSS-Protection header usage': None,
          'Browser plugin content': None,
          'Strange HTTP Reason message': None,
