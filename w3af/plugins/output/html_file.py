@@ -34,12 +34,16 @@ import w3af.core.data.kb.config as cf
 from w3af import ROOT_PATH
 from w3af.core.controllers.exceptions import DBException
 from w3af.core.controllers.plugins.output_plugin import OutputPlugin
+from w3af.core.data.constants.severity import HIGH, MEDIUM, LOW, INFORMATION
 from w3af.core.data.misc.encoding import smart_unicode
 from w3af.core.data.db.history import HistoryItem
 from w3af.core.data.db.disk_list import DiskList
 from w3af.core.data.options.opt_factory import opt_factory
 from w3af.core.data.options.option_types import OUTPUT_FILE, INPUT_FILE
 from w3af.core.data.options.option_list import OptionList
+
+# Lower index means higher priority when sorting the HTML report
+SEVERITY_ORDER = {HIGH: 0, MEDIUM: 1, LOW: 2, INFORMATION: 3}
 
 
 class html_file(OutputPlugin):
@@ -62,6 +66,7 @@ class html_file(OutputPlugin):
         self._verbose = False
         self._output_file_name = '~/report.html'
         self._template = os.path.join(self.template_root, 'complete.html')
+        self._sort_by_severity = False
 
     def debug(self, message, new_line=True):
         """
@@ -120,6 +125,7 @@ class html_file(OutputPlugin):
         self._output_file_name = option_list['output_file'].get_value()
         self._verbose = option_list['verbose'].get_value()
         self._template = option_list['template'].get_value()
+        self._sort_by_severity = option_list['sort_by_severity'].get_value()
 
     def get_options(self):
         """
@@ -137,6 +143,13 @@ class html_file(OutputPlugin):
 
         d = 'True if debug information will be appended to the report.'
         o = opt_factory('verbose', self._verbose, d, 'boolean')
+        ol.add(o)
+
+        d = 'True to sort findings by severity (High, Medium, Low,' \
+            ' Information). Disabled by default to preserve previous' \
+            ' report ordering.'
+        o = opt_factory('sort_by_severity', self._sort_by_severity, d,
+                        'boolean')
         ol.add(o)
 
         return ol
@@ -184,6 +197,8 @@ class html_file(OutputPlugin):
 
         enabled_plugins = self._enabled_plugins
         findings = kb.kb.get_all_findings_iter()
+        if self._sort_by_severity:
+            findings = sorted(findings, key=severity_sort_key)
         debug_log = ((t, l, smart_unicode(m)) for (t, l, m) in self._additional_info)
         known_urls = kb.kb.get_all_known_urls()
 
@@ -252,17 +267,29 @@ class html_file(OutputPlugin):
         return """
         This plugin writes the framework findings and messages to an HTML report
 
-        Three configurable parameters exist:
+        Four configurable parameters exist:
             - template
             - output_file
             - verbose
+            - sort_by_severity
 
         It is possible to customize the output by changing the template which
         is used to render the output file.
 
+        Enable sort_by_severity to list High severity findings first, followed
+        by Medium, Low and Information.
+
         If you want to write every HTTP request/response to a text file, you
         should use the text_file plugin.
         """
+
+
+def severity_sort_key(finding):
+    """
+    :param finding: A vuln/info instance from the knowledge base
+    :return: Integer used to sort findings by severity (High first)
+    """
+    return SEVERITY_ORDER.get(finding.get_severity(), 99)
 
 
 def render_markdown(markdown_text):

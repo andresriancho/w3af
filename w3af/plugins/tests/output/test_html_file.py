@@ -21,18 +21,51 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 import pytest
 import os
 import re
+import unittest
 from cStringIO import StringIO
 
 from lxml import etree
 
 from w3af.core.controllers.ci.moth import get_moth_http
+from w3af.core.data.constants.severity import HIGH, MEDIUM, LOW, INFORMATION
 from w3af.core.data.kb.tests.test_vuln import MockVuln
 from w3af.core.data.parsers.doc.url import URL
 from w3af.core.data.db.history import HistoryItem
+from w3af.plugins.output.html_file import html_file, severity_sort_key
 from w3af.plugins.tests.helper import PluginTest, PluginConfig
 from w3af.core.data.dc.headers import Headers
 from w3af.core.data.url.HTTPResponse import HTTPResponse
 from w3af.core.data.url.HTTPRequest import HTTPRequest
+
+
+class TestHTMLSortBySeverity(unittest.TestCase):
+
+    def test_severity_sort_key_order(self):
+        findings = [
+            MockVuln('info', None, INFORMATION, 1, 'plugin'),
+            MockVuln('high', None, HIGH, 2, 'plugin'),
+            MockVuln('low', None, LOW, 3, 'plugin'),
+            MockVuln('medium', None, MEDIUM, 4, 'plugin'),
+        ]
+
+        sorted_findings = sorted(findings, key=severity_sort_key)
+
+        self.assertEqual(
+            [f.get_severity() for f in sorted_findings],
+            [HIGH, MEDIUM, LOW, INFORMATION]
+        )
+
+    def test_sort_by_severity_option_defaults_false(self):
+        plugin = html_file()
+        self.assertFalse(plugin._sort_by_severity)
+
+        options = plugin.get_options()
+        self.assertIn('sort_by_severity', options)
+        self.assertFalse(options['sort_by_severity'].get_value())
+
+        options['sort_by_severity'].set_value(True)
+        plugin.set_options(options)
+        self.assertTrue(plugin._sort_by_severity)
 
 
 class TestHTMLOutput(PluginTest):
