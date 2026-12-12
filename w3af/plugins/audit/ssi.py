@@ -86,6 +86,17 @@ class ssi(AuditPlugin):
         # http://docs.makotemplates.org/en/latest/syntax.html
         yield '${%s * %s}' % get_seeds()
 
+        # Spring Expression Language (SpEL) / overlapping ${} without spaces
+        # https://hawkinsecurity.com/2017/12/13/rce-via-spring-engine-ssti/
+        yield '${%s*%s}' % get_seeds()
+        yield '#{%s*%s}' % get_seeds()
+
+        # FreeMarker
+        yield '*{%s*%s}' % get_seeds()
+
+        # Thymeleaf
+        yield '[[${%s*%s}]]' % get_seeds()
+
         # Jinja2 and Twig
         # http://jinja.pocoo.org/docs/dev/templates/#math
         # http://twig.sensiolabs.org/doc/templates.html
